@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Finanzas Personales</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>Finanzas Black Sheep</header>
+
+<main>
+    <div id="recuadro-saldo">
+        <p id="label-saldo">SALDO</p>
+        <p id="saldo"><span>$</span><span id="valor-saldo">0</span></p>
+    </div>
+
+    <form id="formulario">
+        <h2>Nuevo movimiento</h2>
+        <input class="input" id="descripcion" placeholder="Descripción" required />
+        <input class="input" type="number" id="monto" placeholder="Monto" required />
+        <div id="selector-tipo">
+            <button type="button" class="bubbles" id="btn-ingreso" onclick="seleccionarTipo('ingreso')"><span class="text">Ingreso</span></button>
+            <button type="button" class="bubbles" id="btn-gasto" onclick="seleccionarTipo('gasto')"><span class="text">Gasto</span></button>
+        </div>
+        <input type="hidden" id="tipo" />
+        <button class="bubbles" id="btn-guardar" type="submit"><span class="text">Guardar</span></button>
+    </form>
+
+    <div id="seccion-movimientos">
+        <button class="bubbles" id="btn-toggle" onclick="toggleLista()">
+            <span class="text">▼ Ver movimientos</span>
+        </button>
+        <div id="lista-contenedor">
+            <ul id="lista"></ul>
+        </div>
+    </div>
+</main>
+
+<script>
+    const API = 'http://localhost:8080';
+    let tipoSeleccionado = null;
+    let editandoId = null;
+
+    async function actualizarSaldo() {
+        const res = await fetch(API + '/api/movimientos');
+        const datos = await res.json();
+        let saldo = 0;
+        datos.forEach(m => {
+            if (m.tipo === 'ingreso') saldo += m.monto;
+            else saldo -= m.monto;
+        });
+        document.getElementById('valor-saldo').textContent = saldo.toLocaleString('es-CO');
+    }
+
+    async function cargarMovimientos() {
+        const res = await fetch(API + '/api/movimientos');
+        const datos = await res.json();
+
+        const lista = document.getElementById('lista');
+        lista.innerHTML = '';
+        datos.sort((a, b) => b.id - a.id);
+
+        datos.forEach(m => {
+            const item = document.createElement('li');
+
+            const texto = document.createElement('span');
+            texto.textContent = `${m.descripcion} - $${m.monto} (${m.tipo})`;
+
+            const acciones = document.createElement('div');
+            acciones.className = 'acciones';
+
+            const btnEditar = document.createElement('button');
+            btnEditar.className = 'bubbles';
+            btnEditar.innerHTML = '<span class="text">Editar</span>';
+            btnEditar.onclick = () => editar(m);
+
+            const btnEliminar = document.createElement('button');
+            btnEliminar.className = 'bubbles';
+            btnEliminar.innerHTML = '<span class="text">Eliminar</span>';
+            btnEliminar.onclick = () => eliminar(m.id);
+
+            acciones.appendChild(btnEditar);
+            acciones.appendChild(btnEliminar);
+            item.appendChild(texto);
+            item.appendChild(acciones);
+            lista.appendChild(item);
+        });
+    }
+
+    function seleccionarTipo(tipo) {
+        tipoSeleccionado = tipo;
+        document.getElementById('tipo').value = tipo;
+        document.getElementById('btn-ingreso').classList.remove('activo');
+        document.getElementById('btn-gasto').classList.remove('activo');
+        if (tipo === 'ingreso') {
+            document.getElementById('btn-ingreso').classList.add('activo');
+        } else {
+            document.getElementById('btn-gasto').classList.add('activo');
+        }
+    }
+
+    document.getElementById('formulario').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        if (!tipoSeleccionado) {
+            alert('Selecciona un tipo: ingreso o gasto');
+            return;
+        }
+
+        const nuevo = {
+            descripcion: document.getElementById('descripcion').value,
+            monto: parseFloat(document.getElementById('monto').value),
+            tipo: tipoSeleccionado
+        };
+
+        if (editandoId) {
+            await fetch(API + '/api/movimientos/' + editandoId, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nuevo)
+            });
+            editandoId = null;
+            document.getElementById('btn-guardar').innerHTML = '<span class="text">Guardar</span>';
+        } else {
+            await fetch(API + '/api/movimientos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(nuevo)
+            });
+        }
+
+        this.reset();
+        tipoSeleccionado = null;
+        document.getElementById('btn-ingreso').classList.remove('activo');
+        document.getElementById('btn-gasto').classList.remove('activo');
+
+        await actualizarSaldo();
+        if (document.getElementById('lista-contenedor').classList.contains('abierto')) {
+            cargarMovimientos();
+        }
+    });
+
+    async function eliminar(id) {
+        if (!confirm('¿Seguro que deseas eliminar este movimiento?')) return;
+        await fetch(API + '/api/movimientos/' + id, { method: 'DELETE' });
+        await actualizarSaldo();
+        if (document.getElementById('lista-contenedor').classList.contains('abierto')) {
+            cargarMovimientos();
+        }
+    }
+
+    function editar(m) {
+        document.getElementById('descripcion').value = m.descripcion;
+        document.getElementById('monto').value = m.monto;
+        seleccionarTipo(m.tipo);
+        editandoId = m.id;
+        document.getElementById('btn-guardar').innerHTML = '<span class="text">Actualizar</span>';
+    }
+
+    function toggleLista() {
+        const contenedor = document.getElementById('lista-contenedor');
+        const btn = document.querySelector('#btn-toggle .text');
+        if (contenedor.classList.contains('abierto')) {
+            contenedor.classList.remove('abierto');
+            btn.textContent = '▼ Ver movimientos';
+        } else {
+            contenedor.classList.add('abierto');
+            btn.textContent = '▲ Ocultar movimientos';
+            cargarMovimientos();
+        }
+    }
+
+    actualizarSaldo();
+</script>
+
+</body>
+</html>

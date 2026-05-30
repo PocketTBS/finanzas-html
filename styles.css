@@ -1,0 +1,246 @@
+@font-face {
+    font-family: 'Brandshift';
+    src: url('fonts/Brandshift.otf') format('truetype');
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+header {
+    width: 100%;
+    background-color: #8685ef;
+    padding: 1rem 2rem;
+    margin-bottom: 2rem;
+    color: #121212;
+    font-size: 28px;
+    font-weight: 700;
+    font-family: 'Brandshift';
+}
+
+main {
+    width: 100%;
+    max-width: 1100px;
+    padding: 2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#recuadro-saldo {
+    min-width: 25rem;
+    width: fit-content;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#label-saldo {
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: #aaaaaa;
+    margin-bottom: 0.5rem;
+}
+
+#saldo {
+    font-size: 48px;
+    font-weight: 700;
+    color: #8685ef;
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+#saldo span:first-child {
+    font-size: 24px;
+    margin-top: 10px;
+    color: #aaaaaa;
+}
+
+form {
+    width: 100%;
+    max-width: 66vw;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+form h2 {
+    font-size: 16px;
+    letter-spacing: 0.2em;
+    color: #aaaaaa;
+}
+
+.input {
+    width: 100%;
+    max-width: 60vw;
+    padding: 1.1rem 1.5rem;
+    font-size: 18px;
+    color: white;
+    background: transparent;
+    border: 2px solid #8685ef;
+    border-radius: 10px;
+    outline: none;
+}
+
+.input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.input:focus {
+    box-shadow: 0 0 8px #8685ef55;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
+
+#selector-tipo {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    width: 100%;
+}
+
+#btn-ingreso, #btn-gasto {
+    min-width: 20vw;
+    justify-content: center;
+    border-radius: 36px;
+}
+
+#btn-guardar {
+    align-self: center;
+    min-width: 20vw;
+}
+
+.bubbles {
+    --c1: #212121;
+    --c2: #8685ef;
+    --size-letter: 18px;
+    padding: 0.5em 1em;
+    font-size: var(--size-letter);
+    background-color: transparent;
+    border: calc(var(--size-letter) / 6) solid var(--c2);
+    border-radius: 0.2em;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    transition: 300ms cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+.bubbles > .text {
+    font-weight: 700;
+    color: var(--c2);
+    position: relative;
+    z-index: 1;
+    transition: color 700ms cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+.bubbles::before,
+.bubbles::after {
+    content: "";
+    width: 150%;
+    aspect-ratio: 1/1;
+    scale: 0;
+    background-color: var(--c2);
+    border-radius: 50%;
+    position: absolute;
+    translate: -50% -50%;
+    transition: 1000ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.bubbles::before { top: 0; left: 0; }
+.bubbles::after { top: 100%; left: 100%; }
+
+.bubbles:hover > .text,
+.bubbles.activo > .text {
+    color: var(--c1);
+}
+
+.bubbles:hover::before,
+.bubbles:hover::after,
+.bubbles.activo::before,
+.bubbles.activo::after {
+    scale: 1;
+}
+
+.bubbles:active {
+    scale: 0.98;
+    filter: brightness(0.9);
+}
+
+#seccion-movimientos {
+    width: 66vw;
+    background-color: #1e1e1e;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+#btn-toggle {
+    width: 100%;
+}
+
+#lista-contenedor {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 1s ease;
+}
+
+#lista-contenedor.abierto {
+    max-height: 600px;
+}
+
+#lista {
+    list-style: none;
+    padding: 1rem 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    font-size: 18px;
+    border-bottom: 1px solid #333;
+    gap: 1rem;
+}
+
+#lista li:last-child {
+    border-bottom: none;
+}
+
+#lista li .acciones {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+}
